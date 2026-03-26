@@ -1,0 +1,120 @@
+<!-- ============================================================
+     employee-list.component.html
+     Demonstrates all four Angular 21 signal binding patterns.
+     ============================================================ -->
+
+<div class="page-wrapper">
+
+  <!-- PAGE TITLE -->
+  <h1 class="page-title">Courses</h1>
+
+  <!--
+    INTERPOLATION  {{ signal() }}
+    Reads two computed signals from the service to display counts.
+  -->
+  <p class="page-subtitle">
+    {{ filtered().length }} of {{ cSvc.total() }} courses
+  </p>
+
+  <!-- FEEDBACK BANNERS  -->
+
+  <!-- INTERPOLATION: {{ svc.error() }} -->
+  @if (cSvc.error()) {
+    <div class="alert alert-error">{{ cSvc.error() }}</div>
+  }
+
+  <!-- TOOLBAR  -->
+  <div class="toolbar">
+
+    <!--
+      EVENT BINDING   (input)="signal.set(...)"
+      Every keystroke writes the input's value into the searchTerm signal.
+      The filtered() computed signal reacts immediately.
+
+      PROPERTY BINDING  [value]="searchTerm()"
+      Seeds the input with the current signal value (useful if the signal
+      is set from outside this element).
+
+      This pair together forms the Two-Way Binding pattern without needing
+      [(ngModel)]. Angular 21's model() API formalises this for components.
+    -->
+    <input
+      class="search-input"
+      type="search"
+      placeholder="Search course name, description, fees..."
+      [value]="searchTerm()"
+      (input)="searchTerm.set(getVal($event))"
+    />
+
+  </div>
+
+  <!-- LOADING STATE  -->
+
+  <!-- INTERPOLATION of boolean signal: svc.isLoading() -->
+  @if (cSvc.isLoading()) {
+    <p class="status-loading">Loading...</p>
+  }
+
+  <!-- COURSE TABLE  -->
+  @if (!cSvc.isLoading()) {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Course ID</th>
+            <th>Course Name</th>
+            <th>Course Description</th>
+            <th>Course Fees</th>
+            <th>Company Name</th>
+            <th>Launch Year</th>
+            <th>Instructor</th>
+            <th>Lead Contact</th>
+            <th>Created On</th>
+            <th>Start Date</th>
+            <th>Status</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!--
+            @for with trackBy: iterates the filtered() computed signal.
+            The table re-renders automatically whenever searchTerm or
+            the employee list changes — no manual subscription needed.
+          -->
+          @for (c of filtered(); track c.courseId) {
+            <tr>
+              <!-- INTERPOLATION: {{ emp.id }}, {{ emp.name }}, etc. -->
+                <td>{{ c.courseId }}</td>
+                <td>{{ c.courseName }}</td>
+                <td>{{ c.courseDesc }}</td>
+                <td>{{ c.courseFees }}</td>
+                <td>{{ c.companyName }}</td>
+                <td>{{ c.launchYear }}</td>
+                <td>{{ c.instructor }}</td>
+                <td>{{ c.leadContact }}</td>
+                <td>{{ c.createdOn }}</td>
+                <td>{{ c.startDate }}</td>
+                <td>{{ c.active ? 'Active' : 'Inactive' }}</td>
+              <td class="col-actions">
+                <div class="action-btns">
+
+                </div>
+              </td>
+            </tr>
+          }
+
+          @empty {
+            <tr>
+              <td colspan="6">
+                <p class="status-empty">No employees match your search.</p>
+              </td>
+            </tr>
+          }
+
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>
